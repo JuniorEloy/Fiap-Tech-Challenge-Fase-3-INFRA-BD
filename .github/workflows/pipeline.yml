@@ -1,0 +1,50 @@
+name: Infra RDS - Terraform CI/CD
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+env:
+  AWS_REGION: us-east-1
+  S3_STATE_BUCKET: amzn-s3-terraform-backend-891377298098-us-east-1-an
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar credenciais AWS (Learner Lab)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Garantir Bucket S3 de State
+        run: |
+          aws s3api head-bucket --bucket ${{ env.S3_STATE_BUCKET }} 2>/dev/null || \
+          aws s3 mb s3://${{ env.S3_STATE_BUCKET }} --region ${{ env.AWS_REGION }}
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.0
+
+      - name: Terraform Format & Init
+        run: |
+          terraform fmt -check
+          terraform init
+
+      - name: Terraform Validate & Plan
+        run: |
+          terraform validate
+          terraform plan -no-color
+
+      - name: Terraform Apply (Merge em staging ou main)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
+        run: terraform apply -auto-approve
