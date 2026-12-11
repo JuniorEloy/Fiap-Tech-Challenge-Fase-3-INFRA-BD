@@ -70,7 +70,7 @@ resource "aws_db_instance" "postgres" {
   port                    = 5432
   multi_az                = false # Sem custo dobrado de standby
   publicly_accessible     = false
-  backup_retention_period = 0     # Sem custo de armazenamento de backup
+  backup_retention_period = 0 # Sem custo de armazenamento de backup
   skip_final_snapshot     = true
   deletion_protection     = false
   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
