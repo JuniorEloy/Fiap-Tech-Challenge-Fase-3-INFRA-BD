@@ -82,7 +82,7 @@ resource "aws_db_instance" "postgres" {
 # ------------------------------------------------------------------------------
 resource "aws_secretsmanager_secret" "db_password" {
   name                    = "${var.project_name}/database/password"
-  description             = "Senha master do RDS PostgreSQL (única secret paga)"
+  description             = "Senha master do RDS PostgreSQL"
   recovery_window_in_days = 0
 }
 
